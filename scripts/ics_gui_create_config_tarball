@@ -26,6 +26,9 @@ switch ( ${machine_name} )
     case "phoenix1":
 	set camera_name = "sophia"
 	breaksw
+    case "lumen1":
+	set camera_name = "lumen"
+	breaksw
     default:
 	echo "Machine ${machine_name} has no appropriate camera configured in this script."
 	exit 1
