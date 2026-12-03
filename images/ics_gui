@@ -1,4 +1,6 @@
-FROM openjdk:8
+FROM eclipse-temurin:8
+#FROM openjdk:8
+# openjdk:8 no longer exists in docker.io
 #
 # Setup directory structure
 #
