@@ -159,7 +159,7 @@ public class IcsGUIConfigProperties extends Properties
 
 	/**
 	 * Load method for the properties. Calls super.load with a file input stream derived
-	 * from thepropertiesFilename.
+	 * from the propertiesFilename.
 	 * @see #propertiesFilename
 	 * @exception IOException Thrown if an erro occurs with the IO.
 	 * @exception FileNotFoundException Thrown if the file isn't found.
@@ -410,6 +410,7 @@ public class IcsGUIConfigProperties extends Properties
 	 * @see #configIdStringRotorSpeed
 	 * @see #configIdStringNudgematicOffsetSize
 	 * @see #configIdStringCoaddExposureLength
+	 * @see #configIdStringReadoutMode
 	 * @see #getConfigName
 	 * @see #getConfigType
 	 * @see #setConfigName
@@ -464,6 +465,8 @@ public class IcsGUIConfigProperties extends Properties
 	 * @see #getConfigNudgematicOffsetSize
 	 * @see #setConfigCoaddExposureLength
 	 * @see #getConfigCoaddExposureLength
+	 * @see #setConfigReadoutMode
+	 * @see #getConfigReadoutMode
 	 */
 	public void deleteId(int id)
 	{
@@ -635,6 +638,7 @@ public class IcsGUIConfigProperties extends Properties
 				}
 				break;
 			case CONFIG_TYPE_CMOS_LUMEN:
+				remove(configIdStringReadoutMode(id));
 				for(j = LUMENConfig.LUMEN_FILTER_INDEX_FILTER_WHEEL; 
 				    j <= LUMENConfig.LUMEN_FILTER_INDEX_FILTER_SLIDE_UPPER; j++)
 				{
@@ -925,6 +929,8 @@ public class IcsGUIConfigProperties extends Properties
 					}
 					break;
 				case CONFIG_TYPE_CMOS_LUMEN:
+					setConfigReadoutMode(i-1,getConfigReadoutMode(i));
+					remove(configIdStringReadoutMode(i));
 					for(j = LUMENConfig.LUMEN_FILTER_INDEX_FILTER_WHEEL; 
 					    j <= LUMENConfig.LUMEN_FILTER_INDEX_FILTER_SLIDE_UPPER; j++)
 					{
@@ -2079,8 +2085,8 @@ public class IcsGUIConfigProperties extends Properties
 	 * @param id The id of the configuration.
 	 * @return The configuration nudgematic offset size as an integer, one of 
 	 *         NUDGEMATIC_OFFSET_SIZE_NONE / NUDGEMATIC_OFFSET_SIZE_SMALL / NUDGEMATIC_OFFSET_SIZE_LARGE.
-	 * @exception IllegalArgumentException Thrown if the relevant property 
-	 * 	"ics_gui_config."id".rotor.speed" does not contain either "slow" or "fast".
+	 * @exception IllegalArgumentException Thrown if the relevant property
+	 * 	"ics_gui_config."id".nudgematic.offet.size" does not contain either "slow" or "fast".
 	 * @see ngat.phase2.LiricConfig#NUDGEMATIC_OFFSET_SIZE_NONE
 	 * @see ngat.phase2.LiricConfig#NUDGEMATIC_OFFSET_SIZE_SMALL
 	 * @see ngat.phase2.LiricConfig#NUDGEMATIC_OFFSET_SIZE_LARGE
@@ -2179,6 +2185,75 @@ public class IcsGUIConfigProperties extends Properties
 		setProperty(configIdStringCoaddExposureLength(id),Integer.toString(coaddExposureLength));
 	}
 
+	/**
+	 * Method to get the readout mode of configuration id id as an integer enumeration.
+	 * This is a LUMEN only configuration value.
+	 * @param id The id of the configuration.
+	 * @return The configuration readout mode as an integer enumeration, one of 
+	 *         COSMOS_READOUT_MODE_NONE / COSMOS_READOUT_MODE_STANDARD / COSMOS_READOUT_MODE_FAST .
+	 * @exception IllegalArgumentException Thrown if the relevant property 
+	 * 	"ics_gui_config."id".readout.mode" does not contain either "standard" or "fast".
+	 * @see ngat.phase2.LUMENConfig#COSMOS_READOUT_MODE_NONE
+	 * @see ngat.phase2.LUMENConfig#COSMOS_READOUT_MODE_STANDARD 
+	 * @see ngat.phase2.LUMENConfig#COSMOS_READOUT_MODE_FAST
+	 * @see #configIdStringReadoutMode
+	 */
+	public int getConfigReadoutMode(int id) throws IllegalArgumentException
+	{
+		String s = null;
+
+		s = getProperty(configIdStringReadoutMode(id));
+		if(s.equals("none"))
+			return LUMENConfig.COSMOS_READOUT_MODE_NONE;
+		else if(s.equals("standard"))
+			return LUMENConfig.COSMOS_READOUT_MODE_STANDARD;
+		else if (s.equals("fast"))
+			return LUMENConfig.COSMOS_READOUT_MODE_FAST;
+		throw new IllegalArgumentException(this.getClass().getName()+
+						   ":getConfigReadoutMode:Illegal readout mode string:"+s);
+	}
+
+	/**
+	 * Method to get the readout mode of configuration id id as a string.
+	 * This is a LUMEN only configuration value.
+	 * @param id The id of the configuration.
+	 * @return The configuration readout mode as a string.
+	 * @see #configIdStringReadoutMode
+	 */
+	public String getConfigReadoutModeString(int id)
+	{
+		return getProperty(configIdStringReadoutMode(id));
+	}
+	
+	/**
+	 * Method to set the readout mode of configuration id id.
+	 * This is a LUMEN only configuration value.
+	 * @param id The id of the configuration.
+	 * @param readoutMode The configuration readout mode.
+	 * @exception IllegalArgumentException Thrown if the readout mode cannot be mapped to a string.
+	 * @see ngat.phase2.LUMENConfig#COSMOS_READOUT_MODE_NONE
+	 * @see ngat.phase2.LUMENConfig#COSMOS_READOUT_MODE_STANDARD 
+	 * @see ngat.phase2.LUMENConfig#COSMOS_READOUT_MODE_FAST
+	 * @see #configIdStringReadoutMode
+	 */
+	public void setConfigReadoutMode(int id,int readoutMode) throws IllegalArgumentException
+	{
+		String readoutModeString = null;
+
+		if(readoutMode == LUMENConfig.COSMOS_READOUT_MODE_NONE)
+			readoutModeString = "none";
+		else if(readoutMode == LUMENConfig.COSMOS_READOUT_MODE_STANDARD)
+			readoutModeString = "standard";
+		else if(readoutMode == LUMENConfig.COSMOS_READOUT_MODE_FAST)
+			readoutModeString = "fast";
+		else
+		{
+			throw new IllegalArgumentException(this.getClass().getName()+
+							   ":setConfigReadoutMode:Illegal readout mode:"+readoutMode);
+		}
+		setProperty(configIdStringReadoutMode(id),readoutModeString);
+	}
+	
 // methods to create an instance of an instrument config
 	/**
 	 * Method to return a CCDConfig, constructed from the information against id id.
@@ -3067,6 +3142,7 @@ public class IcsGUIConfigProperties extends Properties
 	 * @see #getConfigName
 	 * @see #getConfigCalibrateBefore
 	 * @see #getConfigCalibrateAfter
+	 * @see #getConfigReadoutMode
 	 * @see #getConfigFilterWheel
 	 * @see #getConfigXBin
 	 * @see #getConfigYBin
@@ -3081,6 +3157,7 @@ public class IcsGUIConfigProperties extends Properties
 	 * @see ngat.phase2.LUMENConfig#LUMEN_FILTER_INDEX_FILTER_SLIDE_UPPER
 	 * @see ngat.phase2.LUMENConfig#setCalibrateBefore
 	 * @see ngat.phase2.LUMENConfig#setCalibrateAfter
+	 * @see ngat.phase2.LUMENConfig#setReadoutMode
 	 * @see ngat.phase2.LUMENConfig#setFilterName
 	 * @see ngat.phase2.LUMENConfig#setDetector
 	 * @see ngat.phase2.LUMENDetector
@@ -3111,6 +3188,7 @@ public class IcsGUIConfigProperties extends Properties
 		c = new LUMENConfig(getConfigName(id));
 		c.setCalibrateBefore(getConfigCalibrateBefore(id));
 		c.setCalibrateAfter(getConfigCalibrateAfter(id));
+		c.setReadoutMode(getConfigReadoutMode(id));
 		for(int i = LUMENConfig.LUMEN_FILTER_INDEX_FILTER_WHEEL;
 		    i <= LUMENConfig.LUMEN_FILTER_INDEX_FILTER_SLIDE_UPPER; i++)
 		{
@@ -3502,6 +3580,17 @@ public class IcsGUIConfigProperties extends Properties
 	private String configIdStringCoaddExposureLength(int id)
 	{
 		return new String(configIdString(id)+"coadd.exposure.length");
+	}
+
+	/**
+	 * Method to return a key for the readout mode for a particular config id.
+	 * @param id The config id.
+	 * @return The key string.
+	 * @see #configIdString
+	 */
+	private String configIdStringReadoutMode(int id)
+	{
+		return new String(configIdString(id)+"readout.mode");
 	}
 
 	/**

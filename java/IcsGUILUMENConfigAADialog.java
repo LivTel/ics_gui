@@ -97,6 +97,7 @@ public class IcsGUILUMENConfigAADialog extends JDialog implements ActionListener
 	 * @see ngat.phase2.LUMENConfig#LUMEN_FILTER_INDEX_FILTER_SLIDE_UPPER
 	 */
 	JComboBox filterComboBox[] = new JComboBox[LUMENConfig.LUMEN_FILTER_INDEX_COUNT];
+	JComboBox readoutModeComboBox = null;
 	JTextField xBinTextField = null;
 	JTextField yBinTextField = null;
 	JCheckBox windowFlagCheckBox[] = null;
@@ -115,10 +116,10 @@ public class IcsGUILUMENConfigAADialog extends JDialog implements ActionListener
 		super(owner,"Add/Amend LUMEN Camera Configuration");
 //		setResizable(false);
 		configProperties = c;
-	// there are 17 fields arranged vertically.
+	// there are 18 fields arranged vertically.
 	// there are 2 titled border height from 2 sets of titled border
 	// there is one set of buttons vertically 
-		int height = (17*FIELD_HEIGHT)+(2*TITLED_BORDER_HEIGHT)+BUTTON_HEIGHT;
+		int height = (18*FIELD_HEIGHT)+(2*TITLED_BORDER_HEIGHT)+BUTTON_HEIGHT;
 
 		getContentPane().setLayout(new SizedBoxLayout(getContentPane(),BoxLayout.Y_AXIS,
 			new Dimension(DIALOG_WIDTH,height)));
@@ -170,6 +171,19 @@ public class IcsGUILUMENConfigAADialog extends JDialog implements ActionListener
 			filterComboBox[i] = new JComboBox();
 			subPanel.add(filterComboBox[i]);
 		}
+	// sub panel
+		subPanel = new JPanel();
+		getContentPane().add(subPanel);
+		subPanel.setLayout(new SizedGridLayout(0,2,new Dimension(DIALOG_WIDTH,FIELD_HEIGHT)));
+	// nudgematic offset size
+		label = new JLabel("Readout Mode");
+		subPanel.add(label);
+		readoutModeComboBox = new JComboBox();
+		readoutModeComboBox.setEditable(false);
+	        readoutModeComboBox.addItem("none");
+		readoutModeComboBox.addItem("standard");
+		readoutModeComboBox.addItem("fast");
+		subPanel.add(readoutModeComboBox);
 	// sub panel
 		subPanel = new JPanel();
 		getContentPane().add(subPanel);
@@ -294,8 +308,9 @@ public class IcsGUILUMENConfigAADialog extends JDialog implements ActionListener
 		{
 			filterComboBox[i].setSelectedItem("None");
 		}
-		xBinTextField.setText("1");
-		yBinTextField.setText("1");
+		readoutModeComboBox.setSelectedItem("standard");
+		xBinTextField.setText("2");
+		yBinTextField.setText("2");
 		for(int i=0;i<WINDOW_COUNT;i++)
 		{
 			windowFlagCheckBox[i].setSelected(false);
@@ -334,6 +349,7 @@ public class IcsGUILUMENConfigAADialog extends JDialog implements ActionListener
 		{
 			filterComboBox[i].setSelectedItem(configProperties.getConfigFilterWheel(id,i));
 		}
+		readoutModeComboBox.setSelectedItem(configProperties.getConfigReadoutModeString(id));
 		xBinTextField.setText(configProperties.getConfigXBinString(id));
 		yBinTextField.setText(configProperties.getConfigYBinString(id));
 		for(int i=0;i<WINDOW_COUNT;i++)
@@ -362,13 +378,17 @@ public class IcsGUILUMENConfigAADialog extends JDialog implements ActionListener
 	 * If a listener is registered it is called.
 	 * @param event The event that caused this method to be called.
 	 * @see #listener
+	 * @see LUMENConfig#COSMOS_READOUT_MODE_NONE
+	 * @see LUMENConfig#COSMOS_READOUT_MODE_STANDARD
+	 * @see LUMENConfig#COSMOS_READOUT_MODE_FAST
 	 */
 	public void actionPerformed(ActionEvent event)
 	{
 		String commandString = event.getActionCommand();
 		String s = null;
 		int testId = 0;
-		int xBin,yBin,windowFlags;
+		String readoutModeString = null;
+		int xBin,yBin,windowFlags,readoutMode;
 		int xStart[] = new int[WINDOW_COUNT];
 		int yStart[] = new int[WINDOW_COUNT];
 		int xEnd[] = new int[WINDOW_COUNT];
@@ -400,6 +420,15 @@ public class IcsGUILUMENConfigAADialog extends JDialog implements ActionListener
 		// get and test numeric data from text fields
 			try
 			{			
+				readoutModeString = (String)(readoutModeComboBox.getSelectedItem());
+				if(readoutModeString.equals("none"))
+					readoutMode = LUMENConfig.COSMOS_READOUT_MODE_NONE;
+				else if(readoutModeString.equals("standard"))
+					readoutMode = LUMENConfig.COSMOS_READOUT_MODE_STANDARD;
+				else if(readoutModeString.equals("fast"))
+					readoutMode = LUMENConfig.COSMOS_READOUT_MODE_FAST;
+				else
+					readoutMode = 0;
 				xBin = Integer.parseInt(xBinTextField.getText());
 				if(xBin < 1)
 					throw new NumberFormatException("X Binning is less than one");
@@ -435,6 +464,7 @@ public class IcsGUILUMENConfigAADialog extends JDialog implements ActionListener
 				configProperties.setConfigFilterWheel(configId,i,
 								      (String)(filterComboBox[i].getSelectedItem()));
 			}
+			configProperties.setConfigReadoutMode(configId,readoutMode);
 			configProperties.setConfigXBin(configId,xBin);
 			configProperties.setConfigYBin(configId,yBin);
 			configProperties.setConfigWindowFlags(configId,windowFlags);
