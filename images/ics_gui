@@ -15,11 +15,14 @@ RUN mkdir -p /docker/bin/ics_gui/java/wav
 # java.lang.UnsatisfiedLinkError: /usr/local/openjdk-8/jre/lib/amd64/libawt_xawt.so: libXext.so.6
 # java.lang.UnsatisfiedLinkError: /usr/local/openjdk-8/jre/lib/amd64/libawt_xawt.so: libXrender.so.1
 # UnsatisfiedLinkError: /usr/local/openjdk-8/jre/lib/amd64/libawt_xawt.so: libXtst.so.6
+# eclipse-temurin:8 gives the following errors when trying to start a swing GUI:
+# java.lang.UnsatisfiedLinkError: /usr/local/openjdk-8/jre/lib/amd64/libawt_xawt.so: libXi.so.6
 #
 RUN apt-get update -y
 RUN apt-get install -y libxext6
 RUN apt-get install -y libxrender1
 RUN apt-get install -y libxtst6
+RUN apt-get install -y libxi6
 #
 # ds9 for FITS viewer
 #
